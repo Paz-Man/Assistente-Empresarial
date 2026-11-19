@@ -15,7 +15,7 @@ async def main():
 
         print("\nConsultando al asistente...")
         respuesta = await asistente.preguntar(
-            "¿Qué seguridad tiene el canal 000089260-000020850-FASE12?"
+            "¿Cual es mi color favorito?"
         )
 
         print("\nRespuesta del asistente:")

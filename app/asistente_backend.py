@@ -3,14 +3,17 @@ import asyncio
 import json
 import re
 import sys
-
+import os
+import psycopg
 import ollama
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
+from pathlib import Path
+from dotenv import load_dotenv
 
 MODELO = "qwen2.5:7b"
 RUTA_SERVIDOR = "mcp_server/server.py"
-
+load_dotenv()
 
 HERRAMIENTAS = [
     {
@@ -155,6 +158,7 @@ class AsistenteBackend:
     def __init__(self):
         self.cliente = None
         self.transporte = None
+        self.id_conversacion = None
         self.mensajes = [
             {
                 "role": "system",
@@ -211,12 +215,33 @@ class AsistenteBackend:
     async def conectar(self):
 
         self.transporte = StdioTransport(
-            command=sys.executable,
-            args=[RUTA_SERVIDOR]
+        command=sys.executable,
+        args=[RUTA_SERVIDOR]
         )
 
         self.cliente = Client(self.transporte)
         await self.cliente.__aenter__()
+
+        if self.cargar_ultima_conversacion():
+
+            self.cargar_mensajes_conversacion()
+
+            print(
+                f"Conversación cargada: {self.id_conversacion}"
+            )
+
+            print(
+                f"Mensajes recuperados: {len(self.mensajes) - 1}"
+            )
+
+        else:
+
+            self.crear_conversacion()
+
+            print(
+                f"Conversación creada: {self.id_conversacion}"
+            )
+    
 
     async def desconectar(self):
 
@@ -230,6 +255,10 @@ class AsistenteBackend:
             "role": "user",
             "content": pregunta
         })
+        self.guardar_mensaje(
+            "user",
+            pregunta
+        )
 
         respuesta = await asyncio.to_thread(
             ollama.chat,
@@ -297,5 +326,146 @@ class AsistenteBackend:
             "content": respuesta_final
         })
 
+        self.guardar_mensaje(
+            "assistant",
+            respuesta_final
+        )
+
         return respuesta_final
 
+    
+    def crear_conversacion(self):
+
+   
+
+        conn = psycopg.connect(
+            host=os.getenv("DB_HOST"),
+            port=os.getenv("DB_PORT"),
+            dbname=os.getenv("DB_NAME"),
+            user=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD")
+        )
+
+        try:
+                with conn.cursor() as cur:
+
+                    cur.execute("""
+                        INSERT INTO assistant.conversaciones (
+                            titulo
+                        )
+                        VALUES (
+                            %s
+                        )
+                        RETURNING id
+                    """, ("Nueva conversación",))
+
+                    self.id_conversacion = cur.fetchone()[0]
+
+                conn.commit()
+
+        finally:
+                conn.close()
+
+    def guardar_mensaje(self, rol, contenido):
+
+        conn = psycopg.connect(
+            host=os.getenv("DB_HOST"),
+            port=os.getenv("DB_PORT"),
+            dbname=os.getenv("DB_NAME"),
+            user=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD")
+        )
+
+        try:
+            with conn.cursor() as cur:
+
+                cur.execute("""
+                    INSERT INTO assistant.mensajes (
+                        conversacion_id,
+                        rol,
+                        contenido
+                    )
+                    VALUES (
+                        %s,
+                        %s,
+                        %s
+                    )
+                """, (
+                    self.id_conversacion,
+                    rol,
+                    contenido
+                ))
+                cur.execute("""
+                    UPDATE assistant.conversaciones
+                    SET fecha_actualizacion = CURRENT_TIMESTAMP
+                    WHERE id = %s
+                """, (self.id_conversacion,))
+
+            conn.commit()
+
+        finally:
+            conn.close()
+    def cargar_ultima_conversacion(self):
+
+        conn = psycopg.connect(
+            host=os.getenv("DB_HOST"),
+            port=os.getenv("DB_PORT"),
+            dbname=os.getenv("DB_NAME"),
+            user=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD")
+        )
+
+        try:
+            with conn.cursor() as cur:
+
+                cur.execute("""
+                    SELECT id
+                    FROM assistant.conversaciones
+                    ORDER BY fecha_actualizacion DESC
+                    LIMIT 1
+                """)
+
+                fila = cur.fetchone()
+
+                if fila:
+                    self.id_conversacion = fila[0]
+                    return True
+
+                return False
+
+        finally:
+           conn.close()
+
+    def cargar_mensajes_conversacion(self):
+
+        conn = psycopg.connect(
+            host=os.getenv("DB_HOST"),
+            port=os.getenv("DB_PORT"),
+            dbname=os.getenv("DB_NAME"),
+            user=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD")
+        )
+
+        try:
+            with conn.cursor() as cur:
+
+                cur.execute("""
+                    SELECT
+                        rol,
+                        contenido
+                    FROM assistant.mensajes
+                    WHERE conversacion_id = %s
+                    ORDER BY id
+                """, (self.id_conversacion,))
+
+                filas = cur.fetchall()
+
+            for rol, contenido in filas:
+
+                self.mensajes.append({
+                    "role": rol,
+                    "content": contenido
+                })
+
+        finally:
+            conn.close()
