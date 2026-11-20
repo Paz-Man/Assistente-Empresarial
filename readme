@@ -1,369 +1,288 @@
-# Asistente Empresarial
-
-**Versión:** 0.1.0  
-**Estado:** Prototipo funcional  
-**Plataforma:** Windows 11  
-**Idioma:** Español
-
-## 1. Descripción del proyecto
-
-Asistente Empresarial es una aplicación de inteligencia artificial desarrollada en Python que permite interactuar mediante una interfaz gráfica con un modelo de lenguaje local.
-
-La aplicación utiliza Ollama para ejecutar el modelo de IA, MCP (Model Context Protocol) para proporcionar acceso controlado a herramientas externas y PostgreSQL como sistema de almacenamiento de datos empresariales.
-
-El objetivo es disponer de un asistente privado, ejecutado localmente, capaz de responder preguntas generales y consultar información empresarial sin depender de servicios de inteligencia artificial externos.
-
-## 2. Arquitectura
-
-La arquitectura actual está formada por los siguientes componentes:
-
-```text
-                 USUARIO
-                    |
-                    v
-          +--------------------+
-          |   INTERFAZ GRÁFICA |
-          |      PySide6       |
-          +--------------------+
-                    |
-                    v
-          +--------------------+
-          |   BACKEND PYTHON  |
-          | asistente_backend |
-          +--------------------+
-                    |
-          +---------+---------+
-          |                   |
-          v                   v
-   +-------------+     +-------------+
-   |   OLLAMA    |     |  SERVIDOR   |
-   |             |     |     MCP     |
-   | Qwen 2.5 7B |     +-------------+
-   +-------------+            |
-                              v
-                      +---------------+
-                      |  PostgreSQL   |
-                      |               |
-                      | tranedi       |
-                      | contacts      |
-                      +---------------+
-```
-
-### Componentes
-
-| Componente | Tecnología | Función |
-|---|---|---|
-| Interfaz gráfica | PySide6 | Comunicación con el usuario |
-| Backend | Python | Gestión de consultas y conversaciones |
-| Modelo IA | Ollama / Qwen2.5 7B | Interpretación y generación de respuestas |
-| Comunicación | MCP / FastMCP | Ejecución de herramientas |
-| Base de datos | PostgreSQL | Almacenamiento de información empresarial |
-
-## 3. Tecnologías y versiones
-
-Entorno utilizado durante el desarrollo:
-
-| Tecnología | Versión |
-|---|---|
-| Sistema operativo | Windows 11 |
-| Python | 3.12.10 |
-| PostgreSQL | 16.0 |
-| Ollama | 0.40.16 (versión reportada durante el desarrollo) |
-| PySide6 | 6.12.0 |
-| Modelo principal | qwen2.5:7b |
-| FastMCP | Instalado en entorno virtual |
-| Psycopg | psycopg[binary] |
-
-### Modelo de inteligencia artificial
-
-Modelo actualmente configurado:
-
-`qwen2.5:7b`
-
-Características de la configuración actual:
-
-- Ejecución local mediante Ollama.
-- Tamaño descargado aproximado: 4,7 GB.
-- Temperatura configurada a 0.2.
-- Instrucciones de sistema para responder exclusivamente en español.
-- Capacidad para solicitar la ejecución de herramientas MCP.
-
-## 4. Estructura del proyecto
-
-La estructura actual del proyecto es:
-
-```text
+Asistente Empresarial
+Versión: 0.2.0
+ Estado: Prototipo funcional
+ Plataforma: Windows 11
+ Idioma: Español
+1. Descripción del proyecto
+Asistente Empresarial es una aplicación de inteligencia artificial desarrollada en Python que permite interactuar mediante una interfaz gráfica con un modelo de lenguaje ejecutado localmente.
+La aplicación utiliza:
+Ollama para la ejecución del modelo de IA.
+Qwen2.5 7B como modelo conversacional.
+FastMCP (Model Context Protocol) para el acceso controlado a herramientas externas.
+PostgreSQL como almacenamiento de información empresarial.
+PySide6 para la interfaz gráfica de usuario.
+El objetivo es disponer de un asistente privado capaz de responder tanto preguntas generales como consultas sobre datos empresariales, manteniendo toda la información dentro de la infraestructura local.
+2. Características principales
+✅ Ejecución 100% local
+✅ Sin dependencia de servicios cloud de IA
+✅ Interfaz gráfica moderna
+✅ Integración con Ollama
+✅ Integración con MCP
+✅ Acceso seguro a PostgreSQL
+✅ Arquitectura modular
+✅ Preparado para futuras integraciones RAG
+✅ Separación entre interfaz, backend y datos
+3. Arquitectura
+Plain Text
+USUARIO
+|
+v
++--------------------+
+| INTERFAZ GRÁFICA |
+| PySide6 |
++--------------------+
+|
+v
++--------------------+
+| BACKEND PYTHON |
+| asistente_backend |
++--------------------+
+|
++---------+---------+
+| |
+v v
+ 
++-------------+ +-------------+
+| OLLAMA | | SERVIDOR |
+| Qwen2.5 7B | | MCP |
++-------------+ +-------------+
+|
+v
++---------------+
+| PostgreSQL |
+| ditrandb |
+| schema tranedi|
++---------------+
+4. Componentes
+Componente	Tecnología	Función
+Interfaz gráfica	PySide6	Comunicación con el usuario
+Backend	Python	Gestión de consultas y conversaciones
+Modelo IA	Ollama / Qwen2.5 7B	Generación de respuestas
+Comunicación	FastMCP	Ejecución de herramientas
+Base de datos	PostgreSQL	Información empresarial
+5. Tecnologías y versiones
+Tecnología	Versión
+Sistema operativo	Windows 11
+Python	3.12.10
+PostgreSQL	16
+Ollama	0.40.16
+PySide6	6.x
+FastMCP	Entorno virtual
+Psycopg	psycopg[binary]
+Modelo IA	qwen2.5:7b
+Configuración del modelo
+Modelo actual:
+Plain Text
+qwen2.5:7b
+Configuración:
+Ejecución local mediante Ollama.
+Tamaño aproximado: 4,7 GB.
+Temperatura: 0.2.
+Respuestas exclusivamente en español.
+Capacidad para invocar herramientas MCP.
+6. Estructura del proyecto
+Plain Text
 Asistente-Empresarial/
 │
 ├── app/
-│   ├── interfaz.py
-│   ├── asistente.py
-│   ├── asistente_backend.py
-│   ├── test_mcp.py
-│   ├── test_ollama.py
-│   └── test_backend.py
+│ ├── interfaz.py
+│ ├── asistente_backend.py
+│ ├── asistente.py
+│ ├── test_mcp.py
+│ ├── test_ollama.py
+│ └── test_backend.py
 │
 ├── mcp_server/
-│   └── server.py
+│ └── server.py
 │
 ├── database/
 │
+├── docs/
+│
 ├── venv/
 │
-└── .env
-```
-
-Descripción de los principales archivos:
-
-| Archivo | Descripción |
-|---|---|
-| `interfaz.py` | Interfaz gráfica de la aplicación |
-| `asistente_backend.py` | Comunicación entre Ollama y MCP |
-| `asistente.py` | Primera versión del asistente en consola |
-| `server.py` | Servidor MCP y herramientas de acceso a PostgreSQL |
-| `test_mcp.py` | Pruebas de comunicación con MCP |
-| `test_ollama.py` | Pruebas de conexión con Ollama |
-| `test_backend.py` | Pruebas de integración del backend |
-
-El directorio `venv` contiene el entorno virtual de Python.
-
-El archivo `.env` contiene la configuración de conexión a PostgreSQL. No debe incluirse en repositorios públicos.
-
-## 5. Funcionalidades implementadas
-
-### 5.1. Interfaz gráfica
-
-Desarrollada con PySide6.
-
-Características:
-
-- Ventana principal de 1000 x 700 píxeles.
-- Diseño visual claro.
-- Historial de conversación visible durante la sesión.
-- Mensajes del usuario alineados a la derecha.
-- Respuestas del asistente alineadas a la izquierda.
-- Campo de escritura de preguntas.
-- Envío mediante botón o tecla Enter.
-- Ejecución de consultas en segundo plano mediante QThread.
-- Indicador de actividad durante las consultas.
-
-### 5.2. Integración con Ollama
-
-La aplicación utiliza Ollama para ejecutar localmente el modelo Qwen2.5 7B.
-
+├── .env
+│
+├── requirements.txt
+│
+└── README.md
+Archivos principales
+Archivo	Descripción
+interfaz.py	Interfaz gráfica
+asistente_backend.py	Comunicación entre Ollama y MCP
+asistente.py	Versión inicial en consola
+server.py	Servidor MCP
+test_mcp.py	Pruebas MCP
+test_ollama.py	Pruebas Ollama
+test_backend.py	Pruebas de integración
+7. Funcionalidades implementadas
+7.1 Interfaz gráfica
+Ventana principal de 1000x700.
+Historial de conversación.
+Diseño visual tipo chat.
+Campo de entrada de texto.
+Envío mediante Enter o botón.
+Procesamiento en segundo plano mediante QThread.
+Indicador visual de actividad.
+7.2 Integración con Ollama
 El backend:
-
-- Envía las preguntas al modelo.
-- Mantiene el historial de mensajes de la sesión.
-- Proporciona instrucciones de comportamiento.
-- Permite la utilización de herramientas externas.
-- Devuelve las respuestas a la interfaz gráfica.
-
-### 5.3. Integración MCP
-
-Se ha implementado un servidor MCP utilizando FastMCP.
-
-Actualmente dispone de dos herramientas:
-
-**contar_contactos**
-
+Envía consultas al modelo.
+Mantiene el historial de la sesión.
+Gestiona instrucciones de sistema.
+Permite el uso de herramientas MCP.
+Devuelve respuestas a la interfaz.
+7.3 Integración MCP
+Herramientas implementadas actualmente:
+contar_contactos()
 Devuelve el número total de contactos registrados.
-
-**listar_contactos**
-
-Devuelve el listado de contactos, incluyendo:
-
-- Nombre.
-- Versión.
-- Sistema operativo.
-
-El servidor MCP utiliza transporte STDIO para comunicarse con el backend.
-
-### 5.4. Integración con PostgreSQL
-
-Base de datos configurada:
-
-`ditrandb`
-
+listar_contactos()
+Devuelve:
+Nombre
+Versión
+Sistema operativo
+Comunicación mediante transporte STDIO.
+7.4 Integración PostgreSQL
+Base de datos:
+Plain Text
+ditrandb
 Esquema:
-
-`tranedi`
-
-Tabla:
-
-`contacts`
-
-La conexión se realiza mediante Psycopg.
-
-La configuración de conexión está externalizada mediante variables de entorno.
-
-Se ha configurado el acceso de consulta en modo de solo lectura para las operaciones del asistente.
-
-### 5.5. Comportamiento del asistente
-
-El asistente puede responder a dos tipos de preguntas:
-
-**Preguntas generales**
-
-Ejemplos:
-
-- ¿Qué es PostgreSQL?
-- ¿Qué diferencias hay entre Python y Java?
-- ¿Qué es la inteligencia artificial?
-
-Estas preguntas se responden directamente mediante Ollama.
-
-**Preguntas empresariales**
-
-Ejemplos:
-
-- ¿Cuántos contactos tenemos registrados?
-- ¿Cuáles utilizan Linux?
-- ¿Qué versión tiene EDILDA01?
-
-Cuando necesita información empresarial, el modelo puede solicitar la ejecución de herramientas MCP para obtener los datos reales de PostgreSQL.
-
-## 6. Datos de prueba actuales
-
-La tabla `tranedi.contacts` contiene cuatro registros utilizados durante las pruebas:
-
-| Nombre | Versión | Sistema operativo |
-|---|---|---|
-| EDILDA01 | 5.3 | LINUX |
-| EDILDA03 | 5.3 | LINUX |
-| EDIWDA01 | 5.3 | WINDOWS |
-| EDIWDA05 | 5.3 | WINDOWS |
-
-El usuario de aplicación utilizado para las consultas tiene permisos de solo lectura.
-
-No se incluyen credenciales en este documento.
-
-## 7. Instalación y ejecución
-
-### 7.1. Requisitos previos
-
-- Windows 11.
-- Python 3.12.
-- PostgreSQL 16.
-- Ollama instalado.
-- Modelo `qwen2.5:7b` descargado.
-
-### 7.2. Activar el entorno virtual
-
-Desde PowerShell, situarse en la carpeta raíz del proyecto:
-
-```powershell
+Plain Text
+tranedi
+ 
+Tabla principal:
+Plain Text
+contacts
+Características:
+Conexión mediante Psycopg.
+Configuración mediante variables de entorno.
+Acceso de solo lectura para el asistente.
+8. Datos de prueba
+Tabla utilizada:
+Plain Text
+tranedi.contacts
+Nombre	Versión	Sistema operativo
+EDILDA01	5.3	LINUX
+EDILDA03	5.3	LINUX
+EDIWDA01	5.3	WINDOWS
+EDIWDA05	5.3	WINDOWS
+Las credenciales no forman parte del código fuente.
+9. Instalación
+Requisitos previos
+Windows 11
+Python 3.12
+PostgreSQL 16
+Ollama instalado
+Modelo qwen2.5:7b descargado
+Crear entorno virtual
+PowerShell
+python -m venv venv
+Activar entorno
+PowerShell
 .\venv\Scripts\Activate.ps1
-```
-
-### 7.3. Comprobar el modelo
-
-```powershell
+Instalar dependencias
+PowerShell
+pip install -r requirements.txt
+Configurar variables de entorno
+Crear archivo .env:
+PowerShell
+env no es totalmente compatible. El resaltado de sintaxis se basa en PowerShell.
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=ditrandb
+DB_USER=consulta
+DB_PASSWORD=********
+10. Configuración de Ollama
+Verificar instalación:
+PowerShell
+ollama version
+Descargar modelo:
+PowerShell
+ollama pull qwen2.5:7b
+Comprobar disponibilidad:
+PowerShell
 ollama list
-```
-
-El modelo principal debe aparecer como:
-
-```text
+Debe aparecer:
+Plain Text
 qwen2.5:7b
-```
-
-### 7.4. Ejecutar la aplicación
-
-Desde la carpeta raíz:
-
-```powershell
+11. Ejecución
+Iniciar aplicación
+PowerShell
 python -m app.interfaz
-```
-
-La ventana del asistente se abrirá y permitirá realizar consultas.
-
-### 7.5. Ejecutar pruebas
-
-Prueba de conexión MCP:
-
-```powershell
+Ejecutar pruebas
+Prueba Ollama
+PowerShell
+python -m app.test_ollama
+Prueba MCP
+PowerShell
 python -m app.test_mcp
-```
-
-Prueba de integración del backend:
-
-```powershell
+Prueba Backend
+PowerShell
 python -m app.test_backend
-```
-
-## 8. Seguridad
-
-La arquitectura actual contempla las siguientes medidas:
-
-- Ejecución local del modelo mediante Ollama.
-- Credenciales de PostgreSQL externalizadas.
-- Separación entre backend y servidor MCP.
-- Consultas PostgreSQL configuradas en modo de solo lectura.
-- Acceso a los datos empresariales mediante herramientas MCP controladas.
-- Separación entre interfaz gráfica y lógica de negocio.
-
-Las operaciones de escritura, modificación y eliminación de datos no forman parte de las herramientas actuales.
-
-## 9. Limitaciones actuales
-
-El proyecto se encuentra en una primera fase funcional.
-
-Las siguientes funcionalidades todavía no están implementadas:
-
-- Persistencia de conversaciones entre sesiones.
-- Gestión de conversaciones anteriores.
-- Creación de nuevas conversaciones desde la interfaz.
-- Memoria persistente del asistente.
-- Incorporación de documentos PDF, Word y Excel.
-- Sistema de recuperación de información documental (RAG).
-- Gestión de usuarios y permisos por usuario.
-- Sistema de migraciones de base de datos.
-- Copias de seguridad automatizadas.
-- Sistema de actualización de la aplicación.
-- Registro y monitorización centralizada de errores.
-
-## 10. Próximas fases de desarrollo
-
-La evolución prevista del proyecto contempla las siguientes fases:
-
-| Fase | Objetivo | Estado |
-|---|---|---|
-| 1 | Configuración del entorno Python y PostgreSQL | Completada |
-| 2 | Implementación del servidor MCP | Completada |
-| 3 | Integración de Ollama y herramientas MCP | Completada |
-| 4 | Desarrollo de la interfaz gráfica | Completada |
-| 5 | Integración de la interfaz con el backend | Completada |
-| 6 | Sustitución del modelo Qwen3 por Qwen2.5 7B | Completada |
-| 7 | Mejora del comportamiento y contexto conversacional | En desarrollo |
-| 8 | Persistencia de conversaciones | Pendiente |
-| 9 | Sistema de migraciones y mantenimiento de base de datos | Pendiente |
-| 10 | Incorporación de documentación empresarial | Pendiente |
-| 11 | Seguridad avanzada y gestión de usuarios | Pendiente |
-| 12 | Sistema de distribución y actualizaciones | Pendiente |
-
-## 11. Criterios de arquitectura para futuras versiones
-
-Para garantizar la evolución del proyecto sin comprometer los datos empresariales, se establecen los siguientes criterios:
-
-1. Mantener separada la aplicación de los datos almacenados.
-2. No eliminar tablas empresariales durante las actualizaciones.
-3. Incorporar un sistema de migraciones versionadas.
-4. Realizar copias de seguridad antes de modificar estructuras de datos.
-5. Mantener las credenciales fuera del código fuente.
-6. Conservar la separación entre interfaz, backend, MCP y base de datos.
-7. Evitar que las actualizaciones de la aplicación provoquen pérdidas de conversaciones o información empresarial.
-
-## 12. Estado del proyecto
-
-El asistente empresarial dispone actualmente de una arquitectura funcional que permite realizar consultas generales y consultas sobre información empresarial almacenada en PostgreSQL.
-
-La integración entre PySide6, Python, Ollama, FastMCP y PostgreSQL ha sido probada satisfactoriamente.
-
-El modelo principal actualmente utilizado es `qwen2.5:7b`.
-
-**Objetivo de la siguiente etapa:** incorporar persistencia de conversaciones y preparar una arquitectura de base de datos que permita futuras actualizaciones sin comprometer la información almacenada.
-
----
-
-*Documento de referencia del proyecto Asistente Empresarial. Versión 0.1.0.*
+12. Seguridad
+La arquitectura actual incorpora:
+Ejecución local del modelo.
+Credenciales fuera del código fuente.
+Separación de responsabilidades.
+Acceso a PostgreSQL mediante MCP.
+Consultas configuradas en modo lectura.
+Sin exposición de datos empresariales a servicios externos.
+Actualmente no existen herramientas de escritura, modificación o eliminación de datos.
+13. Limitaciones actuales
+Sin persistencia entre sesiones.
+Sin gestión de conversaciones históricas.
+Sin memoria a largo plazo.
+Sin sistema RAG.
+Sin procesamiento documental.
+Sin gestión de usuarios.
+Sin autenticación.
+Sin migraciones automáticas.
+Sin monitorización centralizada.
+14. Hoja de ruta
+Fase	Objetivo	Estado
+1	Configuración de Python y PostgreSQL	Completada
+2	Implementación del servidor MCP	Completada
+3	Integración Ollama + MCP	Completada
+4	Desarrollo de la interfaz gráfica	Completada
+5	Integración interfaz-backend	Completada
+6	Optimización del modelo Qwen2.5 7B	Completada
+7	Mejora del contexto conversacional	En desarrollo
+8	Persistencia de conversaciones	Pendiente
+9	Sistema de migraciones	Pendiente
+10	Incorporación de documentación empresarial	Pendiente
+11	Gestión de usuarios y permisos	Pendiente
+12	Distribución de la aplicación	Pendiente
+15. Visión de futuro
+La evolución prevista del proyecto contempla convertir el asistente en una plataforma corporativa privada capaz de consultar:
+PostgreSQL.
+Documentación PDF.
+Documentación Word.
+Hojas Excel.
+APIs internas.
+Sistemas de ticketing.
+Directorios compartidos.
+Bases de conocimiento corporativas.
+Mediante:
+MCP.
+RAG (Retrieval Augmented Generation).
+Búsqueda semántica.
+Indexación documental.
+Memoria persistente.
+Control de acceso por usuario.
+Todo ello manteniendo la ejecución local y la protección de los datos empresariales.
+16. Principios de arquitectura
+Separar aplicación y datos.
+Mantener credenciales fuera del código.
+Utilizar migraciones versionadas.
+Realizar copias de seguridad antes de cambios estructurales.
+Conservar la separación entre interfaz, backend, MCP y datos.
+Evitar pérdidas de información durante actualizaciones.
+Garantizar la trazabilidad de cambios.
+17. Estado actual
+El proyecto dispone de una arquitectura funcional plenamente operativa para:
+Consultas generales mediante IA local.
+Consultas empresariales sobre PostgreSQL.
+Ejecución controlada de herramientas MCP.
+Interacción mediante interfaz gráfica PySide6.
+La integración entre Python, Ollama, FastMCP, PostgreSQL y PySide6 ha sido validada satisfactoriamente en entorno local.
+Siguiente objetivo: incorporar persistencia de conversaciones y sentar las bases para la integración de documentación empresarial mediante técnicas RAG.
+Documento de referencia del proyecto Asistente Empresarial v0.2.0.
