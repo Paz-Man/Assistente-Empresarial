@@ -259,6 +259,9 @@ class AsistenteBackend:
             "user",
             pregunta
         )
+        self.actualizar_titulo_conversacion(
+            pregunta[:200]
+        )
 
         respuesta = await asyncio.to_thread(
             ollama.chat,
@@ -437,6 +440,7 @@ class AsistenteBackend:
            conn.close()
 
     def cargar_mensajes_conversacion(self):
+        """Carga los mensajes de la conversación actual."""
 
         conn = psycopg.connect(
             host=os.getenv("DB_HOST"),
@@ -469,3 +473,122 @@ class AsistenteBackend:
 
         finally:
             conn.close()
+
+    def actualizar_titulo_conversacion(self, titulo):
+        """Actualiza el título de la conversación actual."""
+
+        conn = psycopg.connect(
+            host=os.getenv("DB_HOST"),
+            port=os.getenv("DB_PORT"),
+            dbname=os.getenv("DB_NAME"),
+            user=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD")
+        )
+
+        try:
+            with conn.cursor() as cur:
+
+                cur.execute("""
+                    UPDATE assistant.conversaciones
+                    SET titulo = %s
+                    WHERE id = %s
+                """, (
+                    titulo,
+                    self.id_conversacion
+                ))
+
+            conn.commit()
+
+        finally:
+            conn.close()
+    def obtener_conversaciones(self):
+        """Obtiene la lista de conversaciones existentes."""
+
+        conn = psycopg.connect(
+            host=os.getenv("DB_HOST"),
+            port=os.getenv("DB_PORT"),
+            dbname=os.getenv("DB_NAME"),
+            user=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD")
+        )
+
+        try:
+            with conn.cursor() as cur:
+
+                cur.execute("""
+                    SELECT
+                        id,
+                        titulo,
+                        fecha_actualizacion
+                    FROM assistant.conversaciones
+                    ORDER BY fecha_actualizacion DESC
+                """)
+
+                filas = cur.fetchall()
+
+            return [
+                {
+                    "id": fila[0],
+                    "titulo": fila[1],
+                    "fecha_actualizacion": fila[2]
+                }
+                for fila in filas
+            ]
+
+        finally:
+            conn.close()
+
+    def cargar_conversacion(self, id_conversacion):
+
+        """Carga una conversación existente y sus mensajes.""" 
+            
+        self.id_conversacion = id_conversacion
+
+        self.mensajes = [
+                {
+                    "role": "system",
+                    "content": (
+                        "Eres un asistente empresarial profesional. "
+                        # aquí deja exactamente el mismo prompt
+                        # que ya tienes actualmente
+                    )
+                }
+            ]
+
+        self.cargar_mensajes_conversacion()
+
+        print(
+                f"Conversación cargada manualmente: "
+                f"{self.id_conversacion}"
+         )
+
+        print(
+                f"Mensajes recuperados: "
+                f"{len(self.mensajes) - 1}"
+            )
+    def nueva_conversacion(self):
+        """Crea una nueva conversación y la inicializa con el mensaje del sistema."""
+        # 1. Limpia los mensajes actuales
+        # 2. Mantiene únicamente el mensaje system
+        # 3. Crea un nuevo registro en assistant.conversaciones
+        # 4. Obtiene un nuevo id_conversacion
+
+        self.id_conversacion = None
+
+        self.mensajes = [
+            {
+                "role": "system",
+                "content": (
+                    "Eres un asistente empresarial profesional. "
+                    # reutiliza exactamente el mismo prompt
+                    # que ya tienes actualmente
+                )
+            }
+        ]
+
+        self.crear_conversacion()
+
+        print(
+            f"Nueva conversación creada: "
+            f"{self.id_conversacion}"
+        )

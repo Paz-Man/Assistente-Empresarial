@@ -1,6 +1,7 @@
 
 import asyncio
 
+from app import asistente
 from app.asistente_backend import AsistenteBackend
 
 
@@ -11,15 +12,21 @@ async def main():
     try:
         print("Conectando con MCP...")
         await asistente.conectar()
+        print("\nConversaciones:")
+
+        for c in asistente.obtener_conversaciones():
+            print(c)
+
+        asistente.cargar_conversacion(2)
+
+        print(asistente.mensajes)
         print("Conexión establecida.")
 
-        print("\nConsultando al asistente...")
-        respuesta = await asistente.preguntar(
-            "¿Cual es mi color favorito?"
-        )
+        asistente.nueva_conversacion()
 
-        print("\nRespuesta del asistente:")
-        print(respuesta)
+        print(asistente.id_conversacion)
+        print(asistente.mensajes)
+
 
     finally:
         await asistente.desconectar()
