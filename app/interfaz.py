@@ -1,8 +1,6 @@
-
 import sys
 import asyncio
 from html import escape
-
 from PySide6.QtWidgets import (
     QApplication,
     QWidget,
@@ -11,7 +9,9 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QVBoxLayout,
-    QHBoxLayout
+    QHBoxLayout,
+    QListWidget,
+    QListWidgetItem
 )
 
 from PySide6.QtCore import Qt, QThread, Signal
@@ -131,6 +131,26 @@ class VentanaPrincipal(QWidget):
         cabecera.addStretch()
         cabecera.addWidget(self.estado)
 
+        # Panel lateral de conversaciones
+
+        self.lista_conversaciones = QListWidget()
+        self.lista_conversaciones.setMaximumWidth(280)
+
+       
+
+        for conversacion in self.asistente.obtener_conversaciones():
+
+            item = QListWidgetItem(
+                conversacion["titulo"]
+            )
+
+            item.setData(
+                Qt.UserRole,
+                conversacion["id"]
+            )
+
+            self.lista_conversaciones.addItem(item)
+
         # Área de conversación
         self.conversacion = QTextBrowser()
         self.conversacion.setOpenExternalLinks(True)
@@ -158,6 +178,7 @@ class VentanaPrincipal(QWidget):
         zona_entrada = QHBoxLayout()
         zona_entrada.addWidget(self.entrada)
         zona_entrada.addWidget(self.boton_enviar)
+        
 
         # Diseño principal
         layout = QVBoxLayout()
@@ -165,8 +186,19 @@ class VentanaPrincipal(QWidget):
         layout.setSpacing(18)
 
         layout.addLayout(cabecera)
-        layout.addWidget(self.conversacion, 1)
+        zona_central = QHBoxLayout()
+
+        zona_central.addWidget(
+            self.lista_conversaciones
+        )
+
+        zona_central.addWidget(
+            self.conversacion,
+            1
+)
+        layout.addLayout(zona_central,1)
         layout.addLayout(zona_entrada)
+        
 
         self.setLayout(layout)
 
