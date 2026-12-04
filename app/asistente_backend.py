@@ -370,6 +370,7 @@ class AsistenteBackend:
                 conn.close()
 
     def guardar_mensaje(self, rol, contenido):
+        """Guarda un mensaje en la conversación actual."""
 
         conn = psycopg.connect(
             host=os.getenv("DB_HOST"),
@@ -409,6 +410,7 @@ class AsistenteBackend:
         finally:
             conn.close()
     def cargar_ultima_conversacion(self):
+        """Carga la última conversación existente."""
 
         conn = psycopg.connect(
             host=os.getenv("DB_HOST"),

@@ -135,6 +135,9 @@ class VentanaPrincipal(QWidget):
 
         self.lista_conversaciones = QListWidget()
         self.lista_conversaciones.setMaximumWidth(280)
+        self.lista_conversaciones.itemClicked.connect(
+        self.cargar_conversacion
+        )
 
        
 
@@ -297,6 +300,32 @@ class VentanaPrincipal(QWidget):
             self.estado.setText("● Preparado")
 
         self.trabajador = None
+
+    def cargar_conversacion(self, item):
+
+        id_conversacion = item.data(
+            Qt.UserRole
+        )
+
+        self.asistente.cargar_conversacion(
+            id_conversacion
+        )
+
+        self.conversacion.clear()
+
+        for mensaje in self.asistente.mensajes:
+
+            if mensaje["role"] == "system":
+                continue
+
+            self.agregar_mensaje(
+                "Tú" if mensaje["role"] == "user"
+                else "Asistente",
+                mensaje["content"],
+                usuario=(
+                    mensaje["role"] == "user"
+                )
+            )
 
 
 if __name__ == "__main__":
